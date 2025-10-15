@@ -24,6 +24,5 @@ Route::get('/categories', [CategoryController::class, 'getCategories']);
 Route::get('/categories/{id}/news', [NewsController::class, 'getNewsByCategory']);
 Route::get('/categories/{id}/news-with-children', [NewsController::class, 'getNewsByCategories']);
 
-
-Route::get('/news/{id}', [NewsController::class, 'getNewsById']);
 Route::get('/news/search', [NewsController::class, 'searchByTitle']);
+Route::get('/news/{id}', [NewsController::class, 'getNewsById']);

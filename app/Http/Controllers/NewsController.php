@@ -69,8 +69,10 @@ class NewsController extends Controller
     public function getNewsByCategory($categoryId)
     {
         $news = News::query()
-            ->with('category')
-            ->where('category_id', $categoryId)
+            ->with('categories')
+            ->whereHas('categories', function ($q) use ($categoryId) {
+                $q->where('categories.id', $categoryId);
+            })
             ->orderByDesc('published_at')
             ->paginate(15);
 
@@ -82,9 +84,9 @@ class NewsController extends Controller
         $ids = $this->categoryService->collectCategoryIds($categoryId);
 
         $news = News::query()
-            ->with('category')
-            ->whereHas('category', function ($query) use ($ids) {
-                $query->whereIn('id', $ids);
+            ->with('categories')
+            ->whereHas('categories', function ($query) use ($ids) {
+                $query->whereIn('categories.id', $ids);
             })
             ->orderByDesc('published_at')
             ->paginate(15);
@@ -96,11 +98,11 @@ class NewsController extends Controller
     {
         $q = $request->query('q');
 
-        $news = News::with(['author:id,full_name,email', 'categories:id,name'])
+        $news = News::query()
+            ->with(['author:id,full_name,email', 'categories:id,name'])
             ->when($q, fn($query) =>
             $query->where('title', 'like', "%{$q}%")
             )
-            ->orderByDesc('published_at')
             ->orderByDesc('published_at')
             ->paginate(15);
 
